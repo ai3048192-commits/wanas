@@ -70,7 +70,7 @@ jobs:
             echo "::warning::API_BASE variable not set — building a debug APK pointing at http://10.0.2.2:8000"
             CMD="flutter build apk --debug"
           fi
-          $CMD 2>&1 | tee ../build.log || { grep -iE "error|exception|failed|what went wrong" -A3 ../build.log | head -60 | awk 'BEGIN{printf "::error::"}{printf "%s%%0A", $0}END{print ""}'; exit 1; }
+          $CMD 2>&1 | tee ../build.log || { grep -E "Error:|What went wrong" -A3 ../build.log | head -200 | awk 'BEGIN{printf "::error::"}{printf "%s%%0A", $0}END{print ""}'; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:

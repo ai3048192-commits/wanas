@@ -74,7 +74,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (problem != null) return showMsg(context, problem);
     }
     if (_step == 2 && _reasons.isEmpty) return showMsg(context, 'اختار سبب واحد على الأقل');
-    if (_step == 3) return _submit();
+    if (_step == 3) {
+      _submit();
+      return;
+    }
     FocusScope.of(context).unfocus();
     _page.nextPage(duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
   }

@@ -89,8 +89,7 @@ class _WanasAppState extends State<WanasApp> {
     messengerKey.currentState
       ?..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('$title
-$body'),
+        content: Text('$title\n$body'),
         duration: const Duration(seconds: 5),
         action: data['type'] == 'conversation' || data['type'] == 'booking'
             ? SnackBarAction(label: 'افتح', onPressed: () => _openFromPush(data))
