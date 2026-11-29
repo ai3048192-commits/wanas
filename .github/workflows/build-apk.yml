@@ -72,7 +72,7 @@ jobs:
           fi
           $CMD 2>&1 | tee ../build.log || { grep -E "Error:|What went wrong" -A3 ../build.log | head -200 | awk 'BEGIN{printf "::error::"}{printf "%s%%0A", $0}END{print ""}'; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: wanas-apk
           path: app/build/app/outputs/flutter-apk/*.apk
