@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ونس — لوحة التحكم</title>
+<style>
+  :root { --p:#6556A8; --peach:#F3A995; --bg:#FFF8F1; --text:#343044; --muted:#8A8599; --lav:#E8DFF5; --card:#fff; --red:#c0392b; --green:#2e8b57; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Tahoma, system-ui, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  header { background:var(--p); color:#fff; padding:14px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; }
+  nav button { background:transparent; color:#fff; border:1px solid rgba(255,255,255,.4); border-radius:12px; padding:6px 14px; cursor:pointer; font:inherit; }
+  nav button.on { background:#fff; color:var(--p); font-weight:700; }
+  .badge { background:var(--peach); color:var(--text); border-radius:10px; padding:0 7px; font-size:12px; margin-right:4px; }
+  main { padding:24px; max-width:1200px; margin:auto; }
+  .card { background:var(--card); border-radius:18px; padding:18px; box-shadow:0 2px 12px rgba(101,86,168,.08); margin-bottom:14px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; }
+  .stat b { display:block; font-size:28px; color:var(--p); }
+  .stat span { color:var(--muted); font-size:14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:right; padding:9px 8px; border-bottom:1px solid var(--lav); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .msg { background:var(--bg); border-radius:10px; padding:6px 10px; white-space:pre-wrap; max-width:520px; }
+  button.act { border:0; border-radius:10px; padding:6px 12px; cursor:pointer; font:inherit; margin:2px; }
+  .b-p { background:var(--p); color:#fff; } .b-r { background:var(--red); color:#fff; } .b-g { background:var(--lav); color:var(--text); }
+  input, select, textarea { font:inherit; padding:9px 12px; border:1.5px solid var(--lav); border-radius:12px; background:#fff; }
+  form.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; align-items:end; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:8px; font-size:12px; background:var(--lav); }
+  .tag.danger { background:#fdecea; color:var(--red); } .tag.ok { background:#e6f4ec; color:var(--green); }
+  #login { max-width:380px; margin:80px auto; }
+  #login input { width:100%; margin-bottom:10px; }
+  .muted { color:var(--muted); }
+  .bar { height:10px; background:var(--p); border-radius:6px; min-width:2px; }
+  .hours { display:flex; align-items:flex-end; gap:3px; height:120px; }
+  .hours div { flex:1; background:var(--p); border-radius:4px 4px 0 0; min-height:2px; position:relative; }
+  .hours.peach div { background:var(--peach); }
+  .hlabels { display:flex; gap:3px; font-size:10px; color:var(--muted); } .hlabels span { flex:1; text-align:center; }
+  .dbwrap { display:grid; grid-template-columns:220px 1fr; gap:14px; }
+  .dblist button { display:flex; justify-content:space-between; width:100%; text-align:right; background:none; border:0; padding:6px 10px; border-radius:10px; cursor:pointer; font:inherit; }
+  .dblist button.on, .dblist button:hover { background:var(--lav); }
+  .scroll { overflow:auto; max-height:70vh; }
+  .scroll td { white-space:nowrap; max-width:320px; overflow:hidden; text-overflow:ellipsis; }
+  .scroll td.lock { color:var(--muted); }
+  #soundBtn { font-size:18px; }
+  @media (max-width:800px) { .dbwrap { grid-template-columns:1fr; } }
+  #toast { position:fixed; bottom:20px; left:20px; background:var(--text); color:#fff; padding:10px 16px; border-radius:12px; display:none; }
+</style>
+</head>
+<body>
+<div id="login" class="card" hidden>
+  <h2>لوحة تحكم ونس 💜</h2>
+  <p class="muted">ادخل بإيميل الأدمن أو الاسم المستعار (اعمل الحساب بـ <code>php tools/create_admin.php</code>)</p>
+  <form id="loginForm">
+    <input name="nickname" placeholder="الإيميل أو الاسم المستعار" required autocomplete="username" dir="auto">
+    <input name="password" type="password" placeholder="كلمة السر" required autocomplete="current-password">
+    <button class="act b-p" style="width:100%;padding:12px">دخول</button>
+  </form>
+  <p id="loginErr" class="tag danger" hidden></p>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>ونس — لوحة التحكم</h1>
+    <nav id="tabs">
+      <button data-tab="stats" class="on" data-admin>الرئيسية</button>
+      <button data-tab="flags" data-admin>تنبيهات الأمان <span class="badge" id="nFlags"></span></button>
+      <button data-tab="reports" data-admin>البلاغات <span class="badge" id="nReports"></span></button>
+      <button data-tab="review">المراجعة <span class="badge" id="nReview"></span></button>
+      <button data-tab="users" data-admin>المستخدمين</button>
+      <button data-tab="doctors" data-admin>الدكاترة</button>
+      <button data-tab="bookings" data-admin>الحجوزات <span class="badge" id="nPay"></span></button>
+      <button data-tab="analytics" data-admin>التحليلات</button>
+      <button data-tab="db" data-admin>قاعدة البيانات</button>
+    </nav>
+    <span style="flex:1"></span>
+    <button class="act b-g" id="soundBtn" title="صوت الإشعارات">🔔</button>
+    <button class="act b-g" id="logout">خروج</button>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

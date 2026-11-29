@@ -1,0 +1,4 @@
+# حماية احتياطية: لو الـ document root اتظبط غلط على backend/ بدل backend/public/
+# ممنوع أي حد يوصل لـ .env أو src أو storage أو اللوجات.
+Options -Indexes
+Require all denied

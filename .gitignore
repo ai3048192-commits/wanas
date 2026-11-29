@@ -1,0 +1,27 @@
+# ---------- أسرار (ممنوع تترفع على git) ----------
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+firebase-service-account*.json
+google-services.json
+GoogleService-Info.plist
+
+# ---------- لوجات وملفات المستخدمين ----------
+backend/storage/
+*.log
+backend/vendor/
+app/.dart_tool/
+app/build/
+app/.flutter-plugins*
+app/pubspec.lock
+*.iml
+.idea/

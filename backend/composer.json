@@ -1,0 +1,18 @@
+{
+    "name": "wanas/backend",
+    "description": "ونس WANAS API",
+    "type": "project",
+    "require": {
+        "php": ">=8.1",
+        "ext-pdo_pgsql": "*",
+        "ext-curl": "*",
+        "ext-openssl": "*",
+        "ext-mbstring": "*"
+    },
+    "suggest": {
+        "anthropic-ai/sdk": "Optional: AI moderation (self-harm / bullying). Install with: composer require anthropic-ai/sdk"
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}
