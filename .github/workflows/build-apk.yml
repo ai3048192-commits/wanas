@@ -17,9 +17,9 @@ jobs:
       run:
         working-directory: app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -49,20 +49,28 @@ jobs:
           sed -i 's/io.flutter.embedding.android.FlutterActivity/io.flutter.embedding.android.FlutterFragmentActivity/; s/: FlutterActivity()/: FlutterFragmentActivity()/' "$A"
           grep -n "permission" "$M"; grep -n "minSdk" android/app/build.gradle* ; cat "$A"
 
-      - name: Get packages + icon
+      - name: Get packages
         run: |
-          flutter pub get
-          dart run flutter_launcher_icons
+          set -o pipefail
+          flutter pub get 2>&1 | tee ../pub.log || { tail -30 ../pub.log | awk 'BEGIN{printf "::error::"}{printf "%s%%0A", $0}END{print ""}'; exit 1; }
+
+      - name: App icon
+        run: |
+          # مفيش فولدر iOS هنا، فنعمل أيقونة Android بس
+          sed -i 's/^  ios: true/  ios: false/' pubspec.yaml
+          dart run flutter_launcher_icons 2>&1 | tee ../icon.log || { tail -15 ../icon.log | awk 'BEGIN{printf "::warning::"}{printf "%s%%0A", $0}END{print ""}'; echo "icon skipped"; }
 
       - name: Build APK
         run: |
+          set -o pipefail
           API="${{ vars.API_BASE }}"
           if [ -n "$API" ]; then
-            flutter build apk --release --dart-define=API_BASE="$API"
+            CMD="flutter build apk --release --dart-define=API_BASE=$API"
           else
             echo "::warning::API_BASE variable not set — building a debug APK pointing at http://10.0.2.2:8000"
-            flutter build apk --debug
+            CMD="flutter build apk --debug"
           fi
+          $CMD 2>&1 | tee ../build.log || { grep -iE "error|exception|failed|what went wrong" -A3 ../build.log | head -60 | awk 'BEGIN{printf "::error::"}{printf "%s%%0A", $0}END{print ""}'; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
