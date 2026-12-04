@@ -14,7 +14,7 @@ dependencies:
   # 23) حدّث بـ: flutter pub outdated  ثم  flutter pub upgrade (Dependabot بيفكرك كل أسبوع)
   http: ^1.6.0
   shared_preferences: ^2.5.6
-  google_fonts: ^6.2.1   # فيه 9.x — محتاجة تجربة قبل الترقية (major)
+  google_fonts: ^9.0.0   # فيه 9.x — محتاجة تجربة قبل الترقية (major)
   intl: any              # flutter_localizations هو اللي بيحدد النسخة
   url_launcher: ^6.3.3
   # إشعارات (محتاج: flutterfire configure)
